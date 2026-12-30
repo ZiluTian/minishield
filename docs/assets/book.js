@@ -119,6 +119,18 @@ function renderLesson(id){
 function closeMenu() {document.body.classList.remove('mobile-nav-open');$('#menu-toggle').setAttribute('aria-expanded','false')}
 function navigate(){if(!dataReady)return;const match=location.hash.match(/^#lesson-(\d+)$/);if(match)renderLesson(Number(match[1]));else renderHome(location.hash==='#day3'?3:location.hash==='#day2'?2:1);closeMenu();window.scrollTo({top:0,behavior:'instant'})}
 $('#search').addEventListener('input',event=>{searchTerm=event.target.value.toLowerCase().trim();renderNav()});
+const toolsToggle=$('#tools-toggle');
+const closeTools=()=>toolsToggle.setAttribute('aria-expanded','false');
+toolsToggle.addEventListener('click',()=>{
+  toolsToggle.setAttribute('aria-expanded',String(toolsToggle.getAttribute('aria-expanded')!=='true'));
+});
+document.addEventListener('click',event=>{
+  if(!event.target.closest('#tools-toggle, #reading-tools')) closeTools();
+});
+document.addEventListener('focusin',event=>{
+  if(!event.target.closest('#tools-toggle, #reading-tools')) closeTools();
+});
+matchMedia('(max-width:500px)').addEventListener('change',closeTools);
 $('#menu-toggle').addEventListener('click',()=>{const open=document.body.classList.toggle('mobile-nav-open');$('#menu-toggle').setAttribute('aria-expanded',String(open))});$('#scrim').addEventListener('click',closeMenu);
 $('#focus-toggle').addEventListener('click',()=>{focusMode=!focusMode;document.body.classList.toggle('focus-mode',focusMode);$('#focus-toggle').setAttribute('aria-pressed',String(focusMode));notify(focusMode?T('focusOn'):T('focusOff'))});
 $('#theme-toggle').addEventListener('click',()=>{const value=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=value;writeStore('theme',value)});
@@ -127,7 +139,7 @@ $('#text-size').addEventListener('click',()=>{textLevel=(textLevel+1)%3;writeSto
 $('#reset-progress').addEventListener('click',()=>{visibleLessons().forEach(lesson=>completed.delete(lesson.id));writeStore('completed',[...completed]);renderNav();if(active!==null){$('#complete-lesson').classList.remove('done');$('#complete-lesson').textContent=T('markComplete')}notify(T('progressReset'))});
 $('#lang-toggle').addEventListener('click',()=>{lang=lang==='zh'?'en':'zh';writeStore('lang',lang);document.documentElement.lang=lang==='zh'?'zh-CN':'en';applyStaticI18n();loadBook()});
 window.addEventListener('hashchange',navigate);
-document.addEventListener('keydown',event=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(event.key==='/'){event.preventDefault();if(innerWidth<=720){document.body.classList.add('mobile-nav-open');$('#menu-toggle').setAttribute('aria-expanded','true')}$('#search').focus()}if(event.key==='Escape'){closeMenu();if(focusMode)$('#focus-toggle').click()}if(focusMode&&active!==null){const ordered=visibleLessons().map(lesson=>lesson.id),position=ordered.indexOf(active);if(event.key==='ArrowRight'&&position<ordered.length-1)location.hash=`lesson-${ordered[position+1]}`;if(event.key==='ArrowLeft'&&position>0)location.hash=`lesson-${ordered[position-1]}`}});
+document.addEventListener('keydown',event=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(event.key==='/'){event.preventDefault();if(innerWidth<=720){document.body.classList.add('mobile-nav-open');$('#menu-toggle').setAttribute('aria-expanded','true')}$('#search').focus()}if(event.key==='Escape'){if(toolsToggle.getAttribute('aria-expanded')==='true'){closeTools();toolsToggle.focus();return}closeMenu();if(focusMode)$('#focus-toggle').click()}if(focusMode&&active!==null){const ordered=visibleLessons().map(lesson=>lesson.id),position=ordered.indexOf(active);if(event.key==='ArrowRight'&&position<ordered.length-1)location.hash=`lesson-${ordered[position+1]}`;if(event.key==='ArrowLeft'&&position>0)location.hash=`lesson-${ordered[position-1]}`}});
 function applyStaticI18n(){
   $('#brand-small').textContent=T('brandSmall');
   document.querySelectorAll('.day-switch a').forEach((a,i)=>{a.innerHTML=`${T('dayNames')[i]} <small>${T('daySubs')[i]}</small>`});
@@ -138,6 +150,7 @@ function applyStaticI18n(){
   $('#crumb-fieldnotes').textContent=T('crumbFieldnotes');
   $('#footer-tagline').textContent=T('footerTagline');
   $('#footer-license').innerHTML=T('footerLicense');
+  $('#tools-toggle').setAttribute('aria-label',lang==='zh'?'阅读设置':'Reading settings');
   $('#lang-toggle').textContent=T('langBtn');
   document.querySelector('meta[name="description"]').setAttribute('content',T('metaDesc'));
 }

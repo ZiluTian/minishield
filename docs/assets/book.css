@@ -60,8 +60,32 @@ html[lang="zh-CN"] .lesson-body p, html[lang="zh-CN"] .callout p { letter-spacin
 
 .topbar .book-repo{font:14px/1.5 system-ui;color:var(--muted);white-space:nowrap}
 .topbar .book-repo:hover{color:var(--green);text-decoration:underline}
+#tools-toggle{display:none}
+.topbar{gap:16px}
+.breadcrumbs{min-width:0}
+.breadcrumbs span,.tools{white-space:nowrap}
+#breadcrumb{overflow:hidden;text-overflow:ellipsis}
 @media screen and (max-width:1120px){
- .topbar{flex-wrap:wrap;height:auto;padding-block:10px;row-gap:6px}
- .topbar .book-repo{order:3;flex-basis:100%;text-align:center}
- html{scroll-padding-top:106px}
+  .topbar{padding-inline:22px;height:64px}
+  .tools{gap:10px}
+  #crumb-fieldnotes,.breadcrumb-divider{display:none}
+}
+@media screen and (min-width:721px) and (max-width:960px){
+  .breadcrumbs{display:none}
+  .topbar{padding-inline:16px}
+  .tool-label{display:none}
+}
+@media screen and (max-width:720px){
+  #breadcrumb{display:none}
+  .topbar{padding-inline:12px;gap:8px}
+  .mobile-menu,#tools-toggle{width:40px;height:40px;margin:0}
+}
+@media screen and (max-width:500px){
+  .topbar{height:56px;padding-inline:8px;gap:4px}
+  .topbar .book-repo{font-size:clamp(13px,3.6vw,14px)}
+  #tools-toggle{display:block;font-size:16px}
+  .tools{display:none;position:absolute;right:8px;top:100%;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 8px 24px #0002}
+  #tools-toggle[aria-expanded="true"]+.tools{display:flex}
+  .tools button{min-width:40px;min-height:40px}
+  .tools .tool-label{display:inline}
 }
